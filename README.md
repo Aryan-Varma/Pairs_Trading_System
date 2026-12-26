@@ -105,3 +105,4 @@ appdesigner('app/app1.mlapp')
 ## Documentation
 
 See [`docs/PROJECT_REPORT.md`](docs/PROJECT_REPORT.md) for a plain-language explanation of the math, implementation details, results section (ready to populate with your MATLAB outputs), and planned future improvements.
+"# Pairs_Trading_System" 
