@@ -28,6 +28,33 @@ A MATLAB implementation of a statistical **pairs trading** strategy built around
 
 ---
 
+## How the Buying & Selling Math Works
+
+The strategy bets that the gap (**spread**) between two correlated stocks will snap back to its recent average. Over each 30-day rolling window:
+
+1. **Take log prices** so price moves behave like percentage changes:
+   $$y_t = \ln(P_{1,t}), \qquad x_t = \ln(P_{2,t})$$
+
+2. **Fit the hedge ratio ($\beta$) and spread ($s_t$)** with OLS regression (`beta = stock2m \ stock1m`):
+   $$s_t = \ln(P_{1,t}) - \beta \ln(P_{2,t})$$
+
+3. **Check stationarity (ADF test):** Run `adftest(spread, 'Model', 'AR')`. Trading is allowed when the spread is stationary (`h = 1`), or within a **5-day grace buffer** (`h_count <= 5`). If it stays non-stationary for more than 5 consecutive days (`h_count > 5`), any open position is closed to cash.
+
+4. **Compute the z-score** to see how stretched today's spread is from its 30-day mean ($\mu$) and standard deviation ($\sigma$):
+   $$Z_t = \frac{s_t - \mu}{\sigma}$$
+
+5. **Buy / Sell rules** (`entry_threshold = 1.0`, `exit_threshold = 0`):
+   - **If flat (`pos == 0`) and $Z_t > 1.0$ (Stock 1 is relatively expensive):** Enter short spread (`pos = -1`) — **short Stock 1** and **buy Stock 2**.
+   - **If flat (`pos == 0`) and $Z_t < -1.0$ (Stock 1 is relatively cheap):** Enter long spread (`pos = 1`) — **buy Stock 1** and **short Stock 2**.
+   - **Position sizing:** Split available `cash` using $\beta$:
+     $$\text{amount}_1 = \frac{\beta}{1 + \beta} \cdot \text{cash}, \qquad \text{amount}_2 = \text{cash} - \text{amount}_1$$
+     $$\text{shares}_1 = \pm\frac{\text{amount}_1}{P_1}, \qquad \text{shares}_2 = \mp\frac{\text{amount}_2}{P_2}$$
+     and update cash after placing both legs: `cash = cash - shares1 * P1 - shares2 * P2`.
+   - **Exit (`pos = 0`):** Close both positions when the spread crosses back to the mean ($Z_t \le 0$ for a long spread, or $Z_t \ge 0$ for a short spread):
+     `cash = cash + shares1 * P1 + shares2 * P2`.
+
+---
+
 ## Dataset (`data/stock_prices.xlsx`)
 
 Daily closing prices pulled via `GOOGLEFINANCE` covering **2022-01-01 to 2025-12-31** (**1,003 trading days**, 0 missing values):
@@ -99,6 +126,24 @@ appdesigner('app/app1.mlapp')
 | Exit threshold | `Z = 0` | `Z = 0` | `Z = 0` | N/A |
 | Initial budget | `$1,000,000` | `$1,000,000` | `$1,000,000` | N/A |
 | Filter pole (`alpha`) | — | — | — | `0.9` |
+
+---
+
+## Test Run (`src/final_code.m`)
+
+Default backtest run on **`JPM` vs. `WFC`** (30-day rolling window, ADF gating with 5-day buffer, 973 trading days evaluated):
+
+![Daily PnL for final_code.m (JPM vs. WFC)](results/final_code_portfolio.png)
+
+| Metric | Value |
+| :--- | :---: |
+| Stock Pair | `JPM` / `WFC` |
+| Initial Budget | `$1,000,000.00` |
+| Final Portfolio Value | `$993,123.48` |
+| Total PnL | `-$6,876.52` (`-0.69%`) |
+| Stationary Days (`h = 1`) | `335 / 973` |
+
+*(Blue line: daily portfolio value; orange line: `$1,000,000` starting budget reference.)*
 
 ---
 
