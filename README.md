@@ -131,19 +131,16 @@ appdesigner('app/app1.mlapp')
 
 ## Test Run (`src/final_code.m`)
 
-Default backtest run on **`JPM` vs. `WFC`** (30-day rolling window, ADF gating with 5-day buffer, 973 trading days evaluated):
+Comparison of two backtest runs (30-day rolling window, ADF gating with 5-day buffer, 973 trading days evaluated):
 
-![Daily PnL for final_code.m (JPM vs. WFC)](results/final_code_portfolio.png)
+![Daily PnL for final_code.m (JPM/WFC vs. BAC/GS)](results/final_code_portfolio.png)
 
-| Metric | Value |
-| :--- | :---: |
-| Stock Pair | `JPM` / `WFC` |
-| Initial Budget | `$1,000,000.00` |
-| Final Portfolio Value | `$993,123.48` |
-| Total PnL | `-$6,876.52` (`-0.69%`) |
-| Stationary Days (`h = 1`) | `335 / 973` |
+| Stock Pair | Line Color | Initial Budget | Final Portfolio Value | Total PnL | Stationary Days (`h = 1`) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `JPM` / `WFC` (`1, 2`) | Yellow | `$1,000,000.00` | `$993,123.48` | `-$6,876.52` (`-0.69%`) | `335 / 973` |
+| `BAC` / `GS` (`3, 4`) | Blue | `$1,000,000.00` | `$1,217,267.35` | `+$217,267.35` (`+21.73%`) | `271 / 973` |
 
-*(Blue line: daily portfolio value; orange line: `$1,000,000` starting budget reference.)*
+*(Purple line: `$1,000,000` starting budget reference.)*
 
 ---
 
